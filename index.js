@@ -27,6 +27,12 @@ io.on('connection', (socket) => {
     socket.to(roomCode).emit('user_joined', { message: 'Yeni biri odaya katıldı!' });
   });
 
+  // 🚀 YENİ EKLENDİ: FİLM/DİZİ DEĞİŞTİRME SİNYALİ (Biri film açınca diğerlerinde de açılır)
+  socket.on('change_media', (data) => {
+    socket.to(data.room).emit('receive_media', data);
+    console.log(`Oda ${data.room}: Yeni bir içerik açıldı!`);
+  });
+
   // Filmi Oynatma Sinyali
   socket.on('play_video', (data) => {
     // Sinyali gönderen hariç, o odadaki herkese ilet
