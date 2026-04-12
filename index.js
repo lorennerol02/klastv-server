@@ -60,6 +60,11 @@ io.on('connection', (socket) => {
     console.log(`Oda ${data.room}: Sarma sinyali (Saniye: ${data.time})`);
   });
 
+    // 🚀 YENİ: Emoji Fırlatma Sinyali
+  socket.on('send_emoji', (data) => {
+    socket.to(data.room).emit('receive_emoji', data.emoji);
+  });
+
   // Biri uygulamadan çıktığında
   socket.on('disconnect', () => {
     console.log(`Kullanıcı ayrıldı: ${socket.id}`);
