@@ -7,10 +7,18 @@ const app = express();
 app.use(cors());
 
 const server = http.createServer(app);
+
+// 🚀 GÜNCELLENDİ: RENDER UYUMU VE KOPMA KORUMASI EKLENDİ
 const io = new Server(server, {
   cors: {
     origin: "*", // Mobil uygulamadan gelen isteklere izin ver
     methods: ["GET", "POST"]
+  },
+  pingTimeout: 60000,   // Tolerans: Cihazdan 60 saniye ses çıkmazsa anca o zaman kopart
+  pingInterval: 25000,  // Kalp Atışı: Her 25 saniyede bir cihazı yokla (Uyumayı engeller)
+  transports: ['websocket', 'polling'], // Render proxy engellerine karşı yedekli yol
+  connectionStateRecovery: {
+    maxDisconnectionDuration: 10000 // Tünele girip çıkan cihazı 10 sn içinde aynı odaya geri al
   }
 });
 
@@ -27,7 +35,7 @@ io.on('connection', (socket) => {
     socket.to(roomCode).emit('user_joined', { message: 'Yeni biri odaya katıldı!' });
   });
 
-  // 🚀 YENİ EKLENDİ: FİLM/DİZİ DEĞİŞTİRME SİNYALİ (Biri film açınca diğerlerinde de açılır)
+  // 🚀 FİLM/DİZİ DEĞİŞTİRME SİNYALİ (Biri film açınca diğerlerinde de açılır)
   socket.on('change_media', (data) => {
     socket.to(data.room).emit('receive_media', data);
     console.log(`Oda ${data.room}: Yeni bir içerik açıldı!`);
